@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+venv/
+env/
+.vscode/
+.idea/
+/log/
+/logs0/
+/logs1/
+/logs01/
+/logs2/
+*.log
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.coverage
+!/training/data/
+/output/
+*.sqlite3
+.DS_Store # macOS
+Thumbs.db # Windows
+.RData
+.Rhistory

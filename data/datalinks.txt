@@ -1,0 +1,2 @@
+All data used in this project is publicly available at: https://huggingface.co/datasets/Mahahasuper/Deep_GS_datas/tree/main
+You can browse, download, or access the dataset programmatically via the Hugging Face Hub.

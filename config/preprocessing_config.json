@@ -1,0 +1,85 @@
+{
+    "file_processing": {
+        "input_format": "plink",
+        "input_directory": "data/Grapedata",
+        "input_plinkfile": "gwas_final_snps_100k",
+        "input_refergenome": "",
+        "input_Phenfile": "phongraph.csv",
+        "output_directory": "output/Grapedata",
+        "output_file": "Grapedata_preprocessed",
+        "n_jobs": 12,
+        "Samples_batch_size": 300,
+        "SNPs_batch_size": 50000
+    },
+    "snp_filtering": {
+        "geno": {
+            "enable": true,
+            "threshold": 0.02
+        },
+        "maf": {
+            "enable": true,
+            "threshold": 0.1
+        },
+        "hwe": {
+            "enable": false,
+            "threshold": 1e-6
+        },
+        "mind": {
+            "enable": true,
+            "threshold": 0.2
+        },
+        "output_prefix": "qc",
+        "threads": 4,
+        "memory": 4096,
+        "allow_no_sex": true,
+        "autosome_only": true,
+        "extra_commands": ""
+    },
+    "ld_pruning": {
+        "enable": true,
+        "window_size": 1000,
+        "step_size": 100,
+        "default_r2": 0.1,
+        "gene_regions": {
+            "enable": true,
+            "bed_file": "",
+            "genic_r2": 0.2,
+            "nongenic_r2": 0.1
+        }
+    },
+    "mic_analysis": {
+        "enable": true,
+        "alpha": 0.6,
+        "c": 15,
+        "num_threads": 20,
+        "chunk_size": 1000,
+        "min_samples": 10,
+        "MIC_output_file": "cubic_1404_qc_MIC.bimmic"
+    },
+    "missing_value_handling": {
+        "enable": false,
+        "method": "mode"
+    },
+    "data_split": {
+        "enable": false,
+        "train_ratio": 0.7,
+        "valid_ratio": 0.15,
+        "test_ratio": 0.15,
+        "random_seed": 42,
+        "stratify": false,
+        "cross_validation": {
+            "enable": true,
+            "n_splits": 5,
+            "shuffle": true,
+            "cv_random_seed": 42
+        }
+    },
+    "model_input": {
+        "partition": {
+            "enable": false,
+            "max_size": 200,
+            "method": "adaptive",
+            "min_size": 40
+        }
+    }
+}
