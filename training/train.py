@@ -382,6 +382,69 @@ def train(args):
         "precision": str(train_params.get("precision", "bf16-mixed" if train_params.get("precision", 16) == 16 else train_params.get("precision", 32))),
     }
 
+    # --- 仅推理模式：最小改动，早退出 ---
+    if args.predict_only:
+        print("进入仅推理模式：不进行训练/测试，仅导出预测与权重。")
+
+        # 设置数据模块（与训练一致）
+        print("设置数据模块（推理）...")
+        datamodule = WhisperDNADataModule_onlySNP(
+            h5_file_path=h5_file_path,
+            config=training_config,
+            model_config=model_config,
+            phenotype_names=phenotype_names,
+            seed=random_seed,
+            logger=logging.getLogger("WhisperDNADataModule_PredictOnly")
+        )
+        datamodule.setup(stage='fit')
+        print("DataModule（推理）setup 完成。")
+
+        # 获取 collate_fn（若有）
+        if hasattr(datamodule, 'collate_fn'):
+            collate_fn = datamodule.collate_fn
+            print("从 DataModule 获取 collate_fn（推理）。")
+        else:
+            collate_fn = None
+            print("警告: DataModule 未提供 collate_fn，将使用 DataLoader 默认值（推理）。")
+
+        # 加载模型检查点
+        if not args.checkpoint:
+            raise ValueError("仅推理模式需要提供 --checkpoint 检查点路径。")
+        print(f"从检查点加载模型用于推理: {args.checkpoint}")
+        model_to_predict = DNAWhisper.load_from_checkpoint(args.checkpoint)
+        phenotype_names_from_model = model_to_predict.phenotype_names
+        print(f"模型加载成功，表型名称: {phenotype_names_from_model}")
+
+        # 输出目录（优先使用参数，否则沿用日志目录）
+        log_save_dir = Path(log_params.get('save_dir', 'logs'))
+        project_name = log_params.get('project_name', 'DNAWhisper')
+        experiment_version = log_params.get('experiment_name', 'run')
+        default_out_dir = log_save_dir / project_name / experiment_version
+        output_dir = Path(args.predict_output_dir) if args.predict_output_dir else default_out_dir
+        output_dir.mkdir(parents=True, exist_ok=True)
+        print(f"推理输出目录: {output_dir}")
+
+        # 解析阶段列表
+        stages = [s.strip() for s in str(args.predict_stages).split(',') if s.strip() in {'train', 'val', 'test'}]
+        if not stages:
+            stages = ['train', 'val', 'test']
+
+        # 逐阶段推理与保存
+        for stage in stages:
+            print(f"开始推理阶段: {stage}")
+            save_predictions_and_weights(
+                model=model_to_predict,
+                datamodule=datamodule,
+                stage=stage,
+                output_dir=output_dir,
+                phenotype_names=phenotype_names_from_model,
+                data_loader_params=data_loader_params,
+                collate_fn=collate_fn,
+                trainer_config=predict_trainer_config
+            )
+        print("仅推理模式：所有阶段推理完成。")
+        return
+
     if cv_params['use_cv']:
         print(f"启用 K={cv_params['n_splits']} 折交叉验证")
         results = []
@@ -795,6 +858,13 @@ def main():
                         help="训练配置文件路径")
     parser.add_argument("--checkpoint", type=str, default=None,
                         help="模型检查点路径（可选，用于恢复训练）")
+    # 仅推理模式最小改动参数
+    parser.add_argument("--predict-only", action="store_true",
+                        help="只执行推理，不进行训练/测试")
+    parser.add_argument("--predict-output-dir", type=str, default=None,
+                        help="推理结果保存目录（默认沿用日志目录 logs/<project>/<experiment>）")
+    parser.add_argument("--predict-stages", type=str, default="train,val,test",
+                        help="逗号分隔的阶段列表：train,val,test")
 
     args = parser.parse_args()
 

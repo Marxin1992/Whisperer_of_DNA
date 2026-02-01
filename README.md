@@ -31,25 +31,57 @@ This project uses **Conda** for environment management and is tested with **Pyth
 - Anaconda or Miniconda
 - PLINK 1.9 (for SNP quality control). Ensure it is installed and accessible in your system's PATH.
 
-### Create Conda Environment
+### Quick Environment Setup
 
-The project includes a complete `environment.yml` file with all required dependencies.
+We provide two separate environments for convenience:
+
+1. **Training** (`mlenv.yml`): For model training with PyTorch, GPU support, and R packages
+2. **Visualization** (`notebooks/plotenv.yaml`): For Jupyter notebooks and visualization
+
+#### One-Command Setup
 
 ```bash
-# Clone the repository (if applicable)
 cd /path/to/Whisper_of_DNA_pl
-
-# Create conda environment from environment.yml
-conda env create -f environment.yml
-
-# Activate the environment
-conda activate WhisperDNA
-
-# Verify Python version (should be 3.10.15)
-python --version
+bash setup_environments.sh
 ```
 
-Install PLINK (if not already installed)
+#### Manual Setup
+
+```bash
+# Training environment
+conda env create -f mlenv.yml
+conda activate mlenv
+
+# Visualization environment  
+conda env create -f notebooks/plotenv.yaml
+conda activate plotenv
+```
+
+### Viewing Results with HTML Reports
+
+For reviewers: view all notebook figures in one click without running code:
+
+```bash
+# Setup visualization environment
+conda activate plotenv
+
+# Generate and view HTML reports (with all embedded figures)
+python generate_report.py
+```
+
+This will:
+1. Convert all notebooks in `notebooks/` to HTML
+2. Embed all figures directly in HTML files  
+3. Automatically open in your browser
+
+You can also view individual notebooks:
+```bash
+python generate_report.py notebooks/drawattentionweights.ipynb
+```
+
+Generated reports are saved in `reports/` directory.
+
+### Install PLINK (if not already installed)
 
 ```bash
 # On Ubuntu/Debian
